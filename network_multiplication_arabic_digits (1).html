@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تطبيق الشبكة والضرب</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+      color: #333;
+    }
+
+    /* شاشة الترحيب */
+    .welcome-screen {
+      min-height: calc(100vh - 40px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle at top, #e0f2ff 0, #f4f6fb 40%, #ffffff 100%);
+      border-radius: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    .welcome-logo {
+      max-width: 210px;
+      height: auto;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+    }
+
+    .welcome-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    .welcome-subtitle {
+      font-size: 16px;
+      color: #718096;
+      margin-bottom: 18px;
+      line-height: 1.8;
+    }
+
+    .welcome-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+
+    .welcome-badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(102, 126, 234, 0.08);
+      color: #4a5568;
+    }
+
+    .welcome-button {
+      border: none;
+      padding: 10px 26px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      transition: transform 0.1s, box-shadow 0.1s, opacity 0.2s;
+    }
+
+    .welcome-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+      opacity: 0.96;
+    }
+
+    .welcome-note {
+      font-size: 12px;
+      color: #718096;
+      margin-top: 10px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header-image {
+      max-width: 200px;
+      height: auto;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .title {
+      font-size: 32px;
+      font-weight: bold;
+      color: #4a5568;
+      margin-bottom: 10px;
+    }
+
+    .instruction {
+      font-size: 18px;
+      color: #718096;
+      margin-bottom: 20px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .number-selector {
+      text-align: center;
+    }
+
+    .number-label {
+      font-size: 16px;
+      font-weight: bold;
+      color: #4a5568;
+      margin-bottom: 10px;
+    }
+
+    .number-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .number-btn {
+      width: 45px;
+      height: 45px;
+      border: 2px solid #e2e8f0;
+      background: white;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #4a5568;
+    }
+
+    .number-btn:hover {
+      background: #f7fafc;
+      border-color: #cbd5e0;
+      transform: translateY(-2px);
+    }
+
+    .number-btn.active {
+      background: #4299e1;
+      color: white;
+      border-color: #3182ce;
+      transform: scale(1.1);
+    }
+
+    .grid-container {
+      display: flex;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    .grid {
+      display: inline-grid;
+      gap: 3px;
+      padding: 20px;
+      background: #f7fafc;
+      border-radius: 15px;
+      border: 3px solid #e2e8f0;
+      min-height: 200px;
+      min-width: 200px;
+    }
+
+    .grid-cell {
+      width: 25px;
+      height: 25px;
+      background: #4299e1;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.5); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .result-section {
+      text-align: center;
+      background: linear-gradient(135deg, #48bb78, #38a169);
+      color: white;
+      padding: 25px;
+      border-radius: 15px;
+      margin-top: 20px;
+    }
+
+    .equation {
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .explanation {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #a0aec0;
+      font-size: 18px;
+      padding: 40px;
+    }
+
+    .reset-btn {
+      background: #e53e3e;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 20px;
+    }
+
+    .reset-btn:hover {
+      background: #c53030;
+      transform: translateY(-2px);
+    }
+
+    .footer {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 2px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .footer-content {
+      color: #718096;
+    }
+
+    .designer-credit {
+      font-size: 16px;
+      font-weight: bold;
+      color: #4a5568;
+      margin-bottom: 5px;
+    }
+
+    .organization {
+      font-size: 14px;
+      color: #a0aec0;
+      margin: 0;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+</head>
+<body>
+
+  <!-- واجهة ترحيبية -->
+  <section class="welcome-screen" id="welcomeScreen">
+    <img src="https://i.top4top.io/p_35930g1tw1.png"
+         alt="شعار ملتقى معلمي ومعلمات الرياضيات"
+         class="welcome-logo"
+         onerror="this.style.display='none'; this.alt='فشل في تحميل الصورة';">
+    <div class="welcome-title">تطبيق الشبكة والضرب</div>
+    <div class="welcome-subtitle">
+      اختاري رقمين من ١ إلى ١٠ لمشاهدة شبكة تمثل عملية الضرب بطريقة بصرية ممتعة،  
+      مع توضيح للصفوف والأعمدة وعدد المربعات الناتجة 🌟
+    </div>
+    <div class="welcome-badges">
+      <span class="welcome-badge">🔢 فهم معنى الضرب بالشبكة</span>
+      <span class="welcome-badge">👩‍🏫 مناسب للطالبة والمعلمة</span>
+      <span class="welcome-badge">🧮 صفوف × أعمدة = ناتج</span>
+    </div>
+    <button class="welcome-button" id="enterButton">دخول التطبيق</button>
+    <div class="welcome-note">اضغطي على زر دخول التطبيق لبدء التجربة التفاعلية</div>
+  </section>
+
+  <!-- التطبيق الأصلي -->
+  <main class="container" id="appRoot" style="display:none;">
+    <header class="header">
+      <img src="https://i.top4top.io/p_35930g1tw1.png"
+           alt="شعار ملتقى معلمي ومعلمات الرياضيات"
+           class="header-image"
+           onerror="this.style.display='none'; this.alt='فشل في تحميل الصورة';">
+      <h1 class="title" id="app-title">تطبيق الشبكة والضرب</h1>
+      <p class="instruction" id="instruction-text">اختر الأرقام لرؤية الشبكة وحساب الضرب</p>
+    </header>
+
+    <section class="controls">
+      <div class="number-selector">
+        <div class="number-label">الرقم الأول</div>
+        <div class="number-buttons" id="first-number-buttons"></div>
+      </div>
+      <div class="number-selector">
+        <div class="number-label">الرقم الثاني</div>
+        <div class="number-buttons" id="second-number-buttons"></div>
+      </div>
+    </section>
+
+    <section class="grid-container">
+      <div class="grid" id="multiplication-grid">
+        <div class="empty-state">
+          <div>🔢</div>
+          <div>اختر رقمين لرؤية الشبكة</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="result-section" id="result-section" style="display: none;">
+      <div class="equation" id="equation"></div>
+      <div class="explanation" id="explanation"></div>
+      <button class="reset-btn" onclick="resetSelection()">إعادة تعيين</button>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-content">
+        <p class="designer-credit">تصميم: أ/فاطمة هزازي</p>
+        <p class="organization">ملتقى معلمي ومعلمات الرياضيات، ملتقى التعليم التفاعلي</p>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const defaultConfig = {
+      app_title: "تطبيق الشبكة والضرب",
+      instruction_text: "اختر الأرقام لرؤية الشبكة وحساب الضرب"
+    };
+
+    const arabicDigitsMap = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+
+    function toArabicDigits(num) {
+      return String(num).replace(/\d/g, d => arabicDigitsMap[d]);
+    }
+
+    let selectedNumbers = { first: null, second: null };
+
+    function initializeButtons() {
+      const firstButtons = document.getElementById('first-number-buttons');
+      const secondButtons = document.getElementById('second-number-buttons');
+
+      for (let i = 1; i <= 10; i++) {
+        const btn1 = document.createElement('button');
+        btn1.className = 'number-btn';
+        btn1.dataset.value = i;
+        btn1.textContent = toArabicDigits(i);
+        btn1.onclick = () => selectFirstNumber(i);
+        firstButtons.appendChild(btn1);
+
+        const btn2 = document.createElement('button');
+        btn2.className = 'number-btn';
+        btn2.dataset.value = i;
+        btn2.textContent = toArabicDigits(i);
+        btn2.onclick = () => selectSecondNumber(i);
+        secondButtons.appendChild(btn2);
+      }
+    }
+
+    function selectFirstNumber(num) {
+      selectedNumbers.first = num;
+      updateButtonStates('first-number-buttons', num);
+      updateGrid();
+    }
+
+    function selectSecondNumber(num) {
+      selectedNumbers.second = num;
+      updateButtonStates('second-number-buttons', num);
+      updateGrid();
+    }
+
+    function updateButtonStates(containerId, selectedNum) {
+      const container = document.getElementById(containerId);
+      const buttons = container.querySelectorAll('.number-btn');
+
+      buttons.forEach(btn => {
+        btn.classList.remove('active');
+        if (parseInt(btn.dataset.value) === selectedNum) {
+          btn.classList.add('active');
+        }
+      });
+    }
+
+    function updateGrid() {
+      const grid = document.getElementById('multiplication-grid');
+      const resultSection = document.getElementById('result-section');
+
+      if (selectedNumbers.first && selectedNumbers.second) {
+        createGrid(selectedNumbers.first, selectedNumbers.second);
+        showResult(selectedNumbers.first, selectedNumbers.second);
+        resultSection.style.display = 'block';
+      } else {
+        grid.innerHTML = '<div class="empty-state"><div>🔢</div><div>اختر رقمين لرؤية الشبكة</div></div>';
+        resultSection.style.display = 'none';
+      }
+    }
+
+    function createGrid(rows, cols) {
+      const grid = document.getElementById('multiplication-grid');
+      grid.innerHTML = '';
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+      const totalCells = rows * cols;
+
+      for (let i = 0; i < totalCells; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell';
+        cell.style.animationDelay = `${i * 0.05}s`;
+        grid.appendChild(cell);
+      }
+    }
+
+    function showResult(first, second) {
+      const result = first * second;
+      const equation = document.getElementById('equation');
+      const explanation = document.getElementById('explanation');
+
+      equation.textContent = `${toArabicDigits(first)} × ${toArabicDigits(second)} = ${toArabicDigits(result)}`;
+      explanation.textContent = `الشبكة تحتوي على ${toArabicDigits(first)} صف و ${toArabicDigits(second)} عمود، مما يعطي ${toArabicDigits(result)} مربع`;
+    }
+
+    function resetSelection() {
+      selectedNumbers = { first: null, second: null };
+
+      document.querySelectorAll('.number-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+
+      updateGrid();
+    }
+
+    async function onConfigChange(config) {
+      const titleElement = document.getElementById('app-title');
+      const instructionElement = document.getElementById('instruction-text');
+
+      if (titleElement) {
+        titleElement.textContent = config.app_title || defaultConfig.app_title;
+      }
+      if (instructionElement) {
+        instructionElement.textContent = config.instruction_text || defaultConfig.instruction_text;
+      }
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["app_title", config.app_title || defaultConfig.app_title],
+        ["instruction_text", config.instruction_text || defaultConfig.instruction_text]
+      ]);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initializeButtons();
+
+      const enterButton = document.getElementById('enterButton');
+      const welcomeScreen = document.getElementById('welcomeScreen');
+      const appRoot = document.getElementById('appRoot');
+
+      if (enterButton) {
+        enterButton.addEventListener('click', () => {
+          welcomeScreen.style.display = 'none';
+          appRoot.style.display = 'block';
+        });
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues
+        });
+      }
+    });
+  </script>
+
+  <!-- سكربت مضاف من المنصة الأصلية، يمكن حذفه إن لم تحتاجيه -->
+  <script>
+    (function(){
+      function c(){
+        var b=a.contentDocument||a.contentWindow.document;
+        if(b){
+          var d=b.createElement('script');
+          d.innerHTML="window.__CF$cv$params={r:'9a15c552410fbaa5',t:'MTc2MzYxODg4NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+          b.getElementsByTagName('head')[0].appendChild(d)
+        }
+      }
+      if(document.body){
+        var a=document.createElement('iframe');
+        a.height=1;a.width=1;
+        a.style.position='absolute';
+        a.style.top=0;a.style.left=0;
+        a.style.border='none';
+        a.style.visibility='hidden';
+        document.body.appendChild(a);
+        if('loading'!==document.readyState)c();
+        else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);
+        else{
+          var e=document.onreadystatechange||function(){};
+          document.onreadystatechange=function(b){
+            e(b);
+            'loading'!==document.readyState&&(document.onreadystatechange=e,c())
+          }
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
